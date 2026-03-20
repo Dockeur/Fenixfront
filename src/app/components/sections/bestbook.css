@@ -1,0 +1,16 @@
+.group{
+  display: none;
+}
+
+ .p-accordion-toggle-icon{
+    display: none;
+}
+
+/* .swiper-pagination {
+  margin-top: 100px;
+} */
+
+
+.swiper-pagination {
+  top: 50px; /* Ajustez la valeur selon vos besoins */
+}

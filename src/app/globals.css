@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --container-width-lg: 84%;
+  --container-width-md: 85%;
+  --container-width-sm: 88%;
+}
+
+/* @theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+} */
+
+body {
+  /* color: var(--foreground); */
+  font-family: 'Montserrat', Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+.bg_gray{
+  background-color: #357E96;
+}
+.color_gray{
+  color: #357E96;
+}
+.bg_orange{
+  background-color: #FF7B00;
+}
+.color_orange{
+  color: #FF7B00;
+}
+
+
+.container{
+  width: var(--container-width-lg);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (max-width: 600px) {
+  .container{
+    width: var(--container-width-sm);
+  }
+}
+
+/* Pour les écrans moyens */
+@media (min-width: 601px) and (max-width: 900px) {
+  .container{
+    width: var(--container-width-md);
+  }
+}
+
+/* Pour les écrans plus larges */
+@media (min-width: 901px) {
+  .container{
+    width: var(--container-width-md);
+  }
+}
+
