@@ -1,17 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import axios from 'axios';
-import https from 'https';
+import axiosInstance from '@/src/api/axiosInstance';
 
-const API_URL = 'https://backend.fenix-book.com';
-
-// Instance axios avec SSL désactivé
-const axiosInstance = axios.create({
-  httpsAgent: new https.Agent({
-    rejectUnauthorized: false
-  })
-});
-
-// Interfaces
 export interface Author {
   id: number;
   name: string;
@@ -57,28 +46,26 @@ const initialState: BookState = {
   error: null,
 };
 
-// Thunk pour récupérer tous les livres
 export const fetchBooks = createAsyncThunk(
   'books/fetchBooks',
   async (_, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.get(`${API_URL}/api/getbook`);
+      const response = await axiosInstance.get('/getbook');
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data || error.message);
+      return rejectWithValue(error.response?.data?.message || 'Erreur lors du chargement des livres');
     }
   }
 );
 
-// Thunk pour récupérer les détails d'un livre
 export const fetchBookDetails = createAsyncThunk(
   'books/fetchBookDetails',
   async (bookId: number, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.get(`${API_URL}/api/getbybook/${bookId}`);
+      const response = await axiosInstance.get(`/getbybook/${bookId}`);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data || error.message);
+      return rejectWithValue(error.response?.data?.message || 'Livre introuvable');
     }
   }
 );
@@ -100,7 +87,7 @@ const bookSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(fetchBooks.fulfilled, (state, action: PayloadAction<Book[]>) => {
+      .addCase(fetchBooks.fulfilled, (state, action) => {
         state.loading = false;
         state.books = action.payload;
       })
@@ -112,7 +99,7 @@ const bookSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(fetchBookDetails.fulfilled, (state, action: PayloadAction<Book>) => {
+      .addCase(fetchBookDetails.fulfilled, (state, action) => {
         state.loading = false;
         state.selectedBook = action.payload;
       })

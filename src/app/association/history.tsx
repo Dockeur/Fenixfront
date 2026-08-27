@@ -3,27 +3,54 @@ import Image from 'next/image'
 
 const History: React.FC = () => {
     return (
-        <div className="w-full md:h-[583px] bg-gray-200 ">
-            <div className="w-full h-full flex lg:flex-row flex-col gap-10 lg:gap-0 container  py-20 items-center justify-center">
-                <div className="lg:w-1/2 h-full flex flex-col justify-center">
-                    <div className="md:w-[565px] h-[324px] bg-white shadow-sm flex justify-center items-center">
+        <div id="histoire" className="w-full bg-white py-20 lg:py-28">
+            <div className="container mx-auto px-6 flex flex-col lg:flex-row items-center gap-12 lg:gap-20">
+                <div className="flex-1 w-full">
+                    <div className="relative rounded-2xl overflow-hidden shadow-xl aspect-square max-w-[480px] mx-auto">
                         <Image
                             src="/assets/alvi.png"
-                            alt="Image de fond pour l'en-tête"
-                            width={324}
-                            height={324}
-                            className="object-cover" // S'assure que l'image couvre sans être déformée
+                            alt="Histoire de l'association"
+                            width={480}
+                            height={480}
+                            unoptimized
+                            className="object-cover w-full h-full"
                         />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[var(--fenix-blue)]/20 to-transparent"></div>
                     </div>
                 </div>
-                <div className="lg:w-1/2 h-full flex flex-col justify-center gap-8 ">
-                    <h2 className="text-[40px] font-bold">Notre <span className="color_gray">Histoire</span> </h2>
-                    <p className="text-[13px] font-[400]">
-                        L’association Livre Voyageur est régie par la loi n° 90/053 du 19 décembre 1990 portant liberté d’association au Cameroun.
-                        Son siège social est fixé à Douala-AKWA B.P 01 : Email : fenixeditions1@gmail.com il peut être transféré en tout autre endroit par décision de l’assemblée générale.
-                        Le but de l’association est de vulgariser le livre et réinventer le plaisir de lire en Afrique en général et au Cameroun en particulier afin de susciter davantage un engouement effectif, massif et compétitif pour la lecture en milieu social, scolaire, universitaire, pénitentiaire, rural ou urbain, etc.
-
+                <div className="flex-1 space-y-6">
+                    <div className="inline-flex items-center gap-2 bg-[var(--fenix-orange)]/10 text-[var(--fenix-orange)] rounded-full px-5 py-2 text-sm font-semibold">
+                        Notre histoire
+                    </div>
+                    <h2 className="text-3xl lg:text-5xl font-extrabold text-[var(--fenix-text)] leading-tight">
+                        L&apos;association <span className="color_gray">Livre Voyageur</span>
+                    </h2>
+                    <p className="text-[var(--fenix-muted)] leading-relaxed text-base">
+                        L&apos;association Livre Voyageur est régie par la loi n° 90/053 du 19 décembre 1990
+                        portant liberté d&apos;association au Cameroun. Son siège social est fixé à Douala-AKWA B.P 01.
                     </p>
+                    <p className="text-[var(--fenix-muted)] leading-relaxed text-base">
+                        Le but de l&apos;association est de vulgariser le livre et réinventer le plaisir de lire en Afrique
+                        en général et au Cameroun en particulier afin de susciter davantage un engouement effectif,
+                        massif et compétitif pour la lecture en milieu social, scolaire, universitaire, pénitentiaire,
+                        rural ou urbain.
+                    </p>
+                    <div className="flex gap-8 pt-4">
+                        <div className="text-center">
+                            <div className="text-3xl font-extrabold color_gray">2020</div>
+                            <div className="text-sm text-[var(--fenix-muted)]">Création</div>
+                        </div>
+                        <div className="w-px bg-[var(--fenix-border)]"></div>
+                        <div className="text-center">
+                            <div className="text-3xl font-extrabold color_gray">14+</div>
+                            <div className="text-sm text-[var(--fenix-muted)]">Activités</div>
+                        </div>
+                        <div className="w-px bg-[var(--fenix-border)]"></div>
+                        <div className="text-center">
+                            <div className="text-3xl font-extrabold color_gray">100+</div>
+                            <div className="text-sm text-[var(--fenix-muted)]">Membres</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

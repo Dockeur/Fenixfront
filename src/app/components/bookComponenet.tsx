@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link';
+import { getImageUrl } from './Url';
 
 interface elts {
     id: number,
@@ -19,10 +20,11 @@ const BookComponent: React.FC<elts> = ({ niveau, title, img, id }) => {
             {/* Image du livre */}
             <div className="h-[75%] w-full relative overflow-hidden">
                 <Image
-                    src={`https://backend.fenix-book.com/images/books/${encodeURIComponent(img)}`}
+                    src={getImageUrl('books', img)}
                     alt={`Couverture du livre ${title}`}
                     priority
                     fill
+                    unoptimized
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
             </div>

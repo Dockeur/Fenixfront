@@ -1,55 +1,62 @@
+'use client'
 
 import React from 'react';
-// import book1 from "../images/book1.png"
-
 import { API_URLE } from './Url';
 import { NewsData } from '../new/page';
+import { X } from 'lucide-react';
+
 interface modalprops {
   isOpen: boolean;
   onClose: () => void;
-  news:NewsData|null;
-
+  news: NewsData | null;
 }
+
 const ModalNews: React.FC<modalprops> = ({ isOpen, onClose, news }) => {
+  if (!isOpen || !news) return null;
+
   return (
-    <>
-      {isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center  z-[1000]"onClick={onClose}>
-          <div className="rounded-lg overflow-hidden flex   gap-5 shadow-lg md:h-[339px] h-auto w-[850px] px-10 md:px-0" onClick={(e) => e.stopPropagation()}>
-            <div className="p-5 flex md:flex-row flex-col bg-white rounded-[5px] w-[798px] h-full gap-5 md:gap-0 ">
-              <div className='md:w-1/3 h-full'>
-                <img 
-               src={`${API_URLE}/images/news/${news?.image}`}
-                alt="" className='object-cover object-center h-full w-full' />
-              </div>
-              <div className='md:w-2/3 h-full  flex flex-col  gap-5 px-10 justify-center'>
-                <div className='px-[10px] py-[5px] rounded-full yellowbackcolor text-[11px] w-[85px]'>{news?.newsdate}</div>
-                <div className='font-bold'>
-                {news?.name}
-                </div>
-                <div>
-                  <span className='font-bold'>Type : </span>
-                  <span>{news?.name}</span>
-                </div>
-                <div>
-                {news?.description}
-                </div>
-                {/* <button className='yellowbackcolor text-[13px] rounded-[5px] w-[135px] p-[10px] font-bold'>EN SAVOIR PLUS</button> */}
-              </div>
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={onClose}>
+      <div
+        className="relative w-full max-w-[800px] rounded-2xl bg-white shadow-2xl overflow-hidden animate-slide-up max-h-[90vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-slate-600 shadow-md transition hover:bg-white hover:text-slate-900"
+        >
+          <X size={18} />
+        </button>
 
+        <div className="relative h-[250px] w-full sm:h-[350px]">
+          <img
+            src={`${API_URLE}/images/news/${news.image}`}
+            alt={news.name}
+            className="h-full w-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+          <div className="absolute bottom-0 left-0 p-6 sm:p-8">
+            <div className="flex items-center gap-3 mb-3">
+              <span className="bg-[var(--fenix-orange)] text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                {news.newsdate}
+              </span>
+              {news.type && (
+                <span className="bg-white/20 backdrop-blur-sm text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                  {news.type}
+                </span>
+              )}
             </div>
-            <button
-              className=" text-white px-4 py-2 rounded border border-white  h-12 w-12 hidden md:block"
-              onClick={onClose}
-            >
-              ✖
-            </button>
+            <h2 className="text-xl font-black text-white sm:text-2xl">{news.name}</h2>
           </div>
-
         </div>
-      )}
-    </>
+
+        <div className="p-6 sm:p-8">
+          <p className="text-sm leading-relaxed text-[var(--fenix-muted)] whitespace-pre-line">
+            {news.description}
+          </p>
+        </div>
+      </div>
+    </div>
   );
 };
 
-export default ModalNews
+export default ModalNews;

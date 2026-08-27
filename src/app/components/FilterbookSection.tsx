@@ -242,6 +242,7 @@ const Filterbook: React.FC = () => {
                                     src={`${API_URLE}/images/books/${item.image}`}
                                     alt={item.title}
                                     fill
+                                    unoptimized
                                     className="object-cover"
                                 />
                             </div>

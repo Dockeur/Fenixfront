@@ -1,45 +1,25 @@
 'use client';
-import React, { useEffect, useState } from 'react'
-// import book1 from "../images/book1.png"
 
-
-// import { Link, useNavigate } from 'react-router-dom'
-import { useDispatch } from 'react-redux'
-// import { AppDispatch } from '../store'
-// import { fetchBooksAsync } from '../features/booksSlice'
-import axios from 'axios'
-// import { API_URL, API_URLE } from '../components/Url'
-
-import fleche from "../images/arrow.png"
-import Image from 'next/image'
-
-import 'aos/dist/aos.css';
-import { fetchBooks } from '@/src/store/features/book/bookSlice'
-import { AppDispatch } from '@/src/store/store'
-import { API_URL, API_URLE } from './Url'
-import Link from 'next/link'
+import React, { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useDispatch } from 'react-redux';
 import { useRouter } from 'next/navigation';
+import axios from 'axios';
+import 'aos/dist/aos.css';
+
+import { fetchBooks } from '@/src/store/features/book/bookSlice';
+import { AppDispatch } from '@/src/store/store';
+import { API_URL, API_URLE } from './Url';
 import { Author } from '@/src/store/features/author/authorSlice';
 
-
-// interface Author {
-//   id: number;
-//   name: string;
-//   gender: string;
-//   country: string;
-//   imageauthor: File | null; // ou string si vous voulez stocker l'URL de l'image
-//   description: string;
-//   date_nais: string; // Format de date, par exemple "YYYY-MM-DD"
-//   email: string;
-// }
-
 export interface Book {
-  id?: number; // Optionnel pour un nouvel livre
+  id?: number;
   title: string;
   description: string;
   category: string;
   language: string;
-  image: File | null; // Pour gérer les fichiers d'image
+  image: File | null;
   status: string;
   niveau: string;
   pub_date: string;
@@ -49,177 +29,186 @@ export interface Book {
   author_id: string;
   author: Author[] | Author;
 }
+
 const Typebook: React.FC = () => {
-  const [filter, setFilter] = useState('nouveaute'); // État pour le filtre
-
-  const dispatch = useDispatch<AppDispatch>(); // Typage du dispatch
-  // const { books} = useSelector((state: RootState) => state.books);
+  const [filter, setFilter] = useState<string>('nouveaute');
   const [books, setBooks] = useState<Book[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
 
+  const dispatch = useDispatch<AppDispatch>();
+  const router = useRouter();
 
   useEffect(() => {
-    +
-      dispatch(fetchBooks());
+    dispatch(fetchBooks());
   }, [dispatch]);
-
 
   const getBooks = async () => {
     try {
-      const response = await axios.get(`${API_URL}/getbook`,);
+      const response = await axios.get(`${API_URL}/getbook`);
       setBooks(response.data);
     } catch (error) {
       console.error('Erreur lors de la récupération des livres:', error);
-      throw error;
     }
   };
 
   useEffect(() => {
-    getBooks()
-  }, [])
+    getBooks();
+  }, []);
 
-
-  // Fonction pour filtrer les livres selon le filtre sélectionné
-  const filteredBooks = books.filter((item) => {
-    if (filter === 'nouveaute') {
-      return item.status === 'Nouveauté';
-    } else if (filter === 'A paraitre') {
-      return item.status == 'A paraitre';
+  const filteredBooks = useMemo(() => {
+    if (!books.length) {
+      return [];
     }
-    return true; // Pour le cas où le filtre n'est ni 'nouveaute' ni 'A PARAITRE'
-  });
 
-  // const navigate = useNavigate();
-  // useEffect(() => {
-  //   AOS.init({
-  //     duration: 1000, // Durée de l'animation
-  //     easing: 'ease-in-out', // Type d'accélération
-  //   });
-  // }, []);
+    return books.filter((item) => {
+      if (filter === 'nouveaute') return item.status === 'Nouveauté';
+      if (filter === 'A paraitre') return item.status === 'A paraitre';
+      return true;
+    });
+  }, [books, filter]);
 
-  const truncateDescription = (description: string, maxLength: number): string => {
-    return description.length > maxLength ? `${description.slice(0, maxLength)}...` : description;
-  };
-
-
-  const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 6;
-  const totalPages = Math.ceil(filteredBooks.length / itemsPerPage);
+  const totalPages = Math.max(1, Math.ceil(filteredBooks.length / itemsPerPage));
   const startIndex = (currentPage - 1) * itemsPerPage;
   const currentNews = filteredBooks.slice(startIndex, startIndex + itemsPerPage);
 
-  const handlePageChange = (pageNumber: number) => {
-    setCurrentPage(pageNumber);
-  };
+  const handlePageChange = (pageNumber: number) => setCurrentPage(pageNumber);
 
-  const router = useRouter();
+  const truncateDescription = (description: string, maxLength: number) =>
+    description.length > maxLength ? `${description.slice(0, maxLength)}...` : description;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filter]);
+
+  if (!books.length && !currentNews.length && !filter) {
+    return (
+      <section className='mx-auto flex w-full flex-col'>
+        <div className='container mx-auto px-4 py-10'>
+          <div className='animate-pulse space-y-4'>
+            <div className='h-10 w-56 rounded-full bg-slate-200' />
+            <div className='grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3'>
+              {Array.from({ length: 6 }).map((_, index) => (
+                <div key={index} className='h-[360px] rounded-[22px] bg-slate-200' />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <div className='w-full lg:h-auto h-auto flex flex-col mx-auto'>
-      <div className='w-full h-[80px] text-white font-bold flex' >
-        <div className='w-1/2 h-full flex flex-col items-center'>
+    <section className='mx-auto flex w-full flex-col'>
+      <div className='mx-auto flex h-[80px] w-full max-w-6xl overflow-hidden rounded-t-[18px] text-white shadow-lg'>
+        <div className='flex h-full w-1/2 flex-col items-center'>
           <button
-            className={`w-full min-h-[66px] ${filter === 'nouveaute' ? 'bg_orange' : 'bg-black'} outline-none`}
+            type='button'
+            className={`min-h-[66px] w-full font-bold uppercase transition ${filter === 'nouveaute' ? 'bg-[#FF7B00]' : 'bg-[#1a1d20]'}`}
             onClick={() => setFilter('nouveaute')}
           >
-            NOUVEAUTÉ
+            Nouveautés
           </button>
-          <div className={` ${filter === 'nouveaute' ? 'block' : 'hidden'} outline-none`}>
-            <Image
-              src="/assets/Vector.png"
-              alt="Image de fond pour l'en-tête"
-               width={30}
-               height={50}
-              className="object-cover" // S'assure que l'image couvre sans être déformée
-            />
-          </div>
+          {filter === 'nouveaute' && (
+            <div className='-mt-1 flex justify-center'>
+              <Image src='/assets/Vector.png' alt='' width={30} height={50} className='h-auto w-auto' />
+            </div>
+          )}
         </div>
-        <div className='w-1/2 h-full flex flex-col items-center '>
+
+        <div className='flex h-full w-1/2 flex-col items-center'>
           <button
-            className={`w-full min-h-[66px] uppercase ${filter === 'A paraitre' ? 'bg_orange' : 'bg-black'} outline-none`}
+            type='button'
+            className={`min-h-[66px] w-full font-bold uppercase transition ${filter === 'A paraitre' ? 'bg-[#FF7B00]' : 'bg-[#1a1d20]'}`}
             onClick={() => setFilter('A paraitre')}
           >
-            à paraître
+            À paraître
           </button>
-          <div className={` ${filter === 'A paraitre' ? 'block' : 'hidden'} outline-none`}>
-            {/* <img src={vector} alt="" /> */}
-          </div>
         </div>
       </div>
-      <div className=' h-auto grid xl:grid-cols-3 lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-6 justify-center mx-auto container md:py-20 '>
-        {
-          filteredBooks ?
-            currentNews.map((item: any, index) => {
-              return (
-               <Link href={`/book/${item.id}`}
-                  className='h-auto  relative  space-y-3 cursor-pointer mt-10 shadow-xl p-10' onClick={() => router.push(`book/${item.id}`)} key={item.id}
-                  data-aos="zoom-in" // Animation de zoom
-                  data-aos-delay={index * 200}
-                >
-                  <div className={`py-1 px-2 text-[13px] ${item.status === 'Nouveauté' ? 'bg-[#F2D873]' : 'bg-black text-white'} inline-block rounded-full`}>
-                    {item.status}
-                  </div>
-                  <div className='lg:h-auto  w-full'>
-                    <img src={`${API_URLE}/images/books/${item.image}`}
-                      alt={item.title} className='w-full h-full object-cover object-center' />
-                  </div>
-                  <div>
-                    {/* ${item.image} */}
-                  </div>
-                  
-                  <p className='text-[16px] h-[35px] font-bold uppercase'>
-                    
-                    {truncateDescription(item.title, 30)}
-                  </p>
-                  <p className='text-[11px]'>
-                    {truncateDescription(item.description, 50)}
-                    {/* {item.description} */}
-                  </p>
-                  <Link href={`/book/${item.id}`} className='text-[11px] orangecolor font-bold flex'>
-                    Voir plus
-                    {/* <img src={fleche} alt="" /> */}
-                  </Link>
-                </Link>
-              )
-            }) :
-            <p>Aucun livre ...</p>
-        }
 
+      <div className='container mx-auto grid grid-cols-1 gap-6 px-4 py-10 md:grid-cols-2 xl:grid-cols-3'>
+        {currentNews.length ? (
+          currentNews.map((item, index) => (
+            <Link
+              key={item.id}
+              href={`/book/${item.id}`}
+              className='group block overflow-hidden rounded-[22px] border border-slate-200 bg-white/90 shadow-[0_18px_45px_rgba(29,42,51,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_rgba(29,42,51,0.12)]'
+              data-aos='zoom-in'
+              data-aos-delay={index * 150}
+            >
+              <div className='relative h-[340px] w-full overflow-hidden'>
+                <Image
+                  src={`${API_URLE}/images/books/${item.image}`}
+                  alt={item.title}
+                  fill
+                  unoptimized
+                  className='object-cover transition duration-500 group-hover:scale-105'
+                />
+                <div className='absolute left-4 top-4 rounded-full bg-[#F2D873] px-3 py-1 text-[11px] font-semibold uppercase text-slate-900'>
+                  {item.status}
+                </div>
+              </div>
 
-      </div>
-      <div className='flex w-full justify-center lg:mt-5 mt-10 pb-10'>
-        {Array.from({ length: totalPages }, (_, index) => (
-          <button
-            key={index + 1}
-            onClick={() => handlePageChange(index + 1)}
-            className={`mx-2 px-4 py-2 border rounded ${currentPage === index + 1 ? 'graybackcolor text-white' : 'bg-white graycolor'}`}
-          >
-            {index + 1}
-          </button>
-        ))}
+              <div className='space-y-4 p-5'>
+                <p className='text-xs font-semibold uppercase tracking-[0.18em] text-[#357E96]'>Edition littéraire</p>
+                <h3 className='min-h-[52px] text-lg font-bold uppercase text-slate-800'>
+                  {truncateDescription(item.title, 30)}
+                </h3>
+                <p className='text-sm leading-6 text-slate-600'>
+                  {truncateDescription(item.description, 85)}
+                </p>
+
+                <div className='flex items-center justify-between pt-2'>
+                  <span className='text-sm font-bold text-[#FF7B00]'>Voir plus</span>
+                  <span className='flex h-11 w-11 items-center justify-center rounded-full bg-[#357E96] text-white transition group-hover:bg-[#FF7B00]'>
+                    <svg width='16' height='16' viewBox='0 0 24 24' fill='none' aria-hidden='true'>
+                      <path d='M5 12h14M13 5l7 7-7 7' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </Link>
+          ))
+        ) : (
+          <div className='col-span-full py-12 text-center text-lg font-medium text-slate-500'>
+            Aucun livre trouvé pour cette sélection.
+          </div>
+        )}
       </div>
 
-      <div className='w-full flex justify-center md:pb-28 pb-10 md:mt-0 mt-5'>
-        <button onClick={() => router.push('/livre')} className='flex items-center justify-center text-[12px] lg:text-[16px] graycolor lg:w-[360.18px] md:w-[280px]  px-[12px] py-[10px] rounded-[5px] border-[1px] border-[#007F99] transition-all duration-300 ease-out hover:bg-[#007f99] hover:text-white'
-          data-aos="zoom-in"
-          // Animation de zoom
-          data-aos-anchor-placement="top-bottom"
+      {filteredBooks.length > itemsPerPage && (
+        <div className='flex w-full justify-center gap-3 pb-10 pt-2'>
+          {Array.from({ length: totalPages }, (_, index) => (
+            <button
+              key={index + 1}
+              type='button'
+              onClick={() => handlePageChange(index + 1)}
+              className={`h-10 w-10 rounded-full border text-sm font-semibold transition ${
+                currentPage === index + 1
+                  ? 'border-[#357E96] bg-[#357E96] text-white'
+                  : 'border-slate-300 bg-white text-slate-700 hover:border-[#FF7B00] hover:text-[#FF7B00]'
+              }`}
+            >
+              {index + 1}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className='flex w-full justify-center pb-16 pt-4'>
+        <button
+          type='button'
+          onClick={() => router.push('/livre')}
+          className='flex items-center justify-center gap-3 rounded-[12px] border border-[#357E96] bg-white px-6 py-3 text-sm font-bold uppercase tracking-[0.18em] text-[#357E96] transition hover:bg-[#357E96] hover:text-white md:px-8'
+          data-aos='zoom-in'
         >
-          <span>
-            <Image
-              src="/assets/right.png"
-              alt="Image de fond pour l'en-tête"
-               width={30}
-               height={50}
-              className="object-cover" // S'assure que l'image couvre sans être déformée
-            />
-
-          </span>
-          <span>
-            DÉCOUVRIR NOS NOUVEAUX LIVRES
-          </span>
+          <Image src='/assets/right.png' alt='' width={20} height={20} />
+          <span>Découvrir nos nouveaux livres</span>
         </button>
       </div>
-    </div>
-  )
-}
+    </section>
+  );
+};
 
-export default Typebook
+export default Typebook;

@@ -46,13 +46,16 @@ const FilterBookHome: React.FC = () => {
     const statusOptions = useMemo(() => getUniqueOptions(books, 'status'), [books]);
     
     // ✅ CORRECTION ICI : Conversion de author.id en String
-    const authorOptions = useMemo(() => 
-        authors.map(author => ({ 
-            value: String(author.id), // Conversion indispensable pour le type FilterOption
-            label: author.name 
-        }))
-        .sort((a, b) => a.label.localeCompare(b.label))
-    , [authors]);
+  const authorOptions = useMemo(
+    () =>
+        (Array.isArray(authors) ? authors : [])
+            .map(author => ({
+                value: String(author.id),
+                label: author.name
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label)),
+    [authors]
+);
 
     // --- Logique de Filtrage ---
 

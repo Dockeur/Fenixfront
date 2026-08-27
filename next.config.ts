@@ -9,9 +9,20 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/images/**',
       },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '8000',
+        pathname: '/images/**',
+      },
+      {
+        protocol: 'http',
+        hostname: '127.0.0.1',
+        port: '8000',
+        pathname: '/images/**',
+      },
     ],
-    // CORRECTION: Enlevez le protocole 'https://' et gardez uniquement le hostname
-    domains: ['backend.fenix-book.com'], 
+    domains: ['backend.fenix-book.com', 'localhost', '127.0.0.1'],
   },
 };
 

@@ -1,18 +1,40 @@
 import axios from 'axios';
 
-// L'URL de base de votre API Laravel
-const  API_BASE_URL = 'https://backend.fenix-book.com/api';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
 const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
-    // Si vous utilisez Laravel Sanctum ou Passport, vous ajouterez le token ici.
-    // Par exemple: Authorization: `Bearer ${localStorage.getItem('token')}`
   },
-  // Permet d'envoyer les cookies (nécessaire pour Sanctum si vous utilisez des sessions)
-  // withCredentials: true, 
+  timeout: 15000,
 });
 
-export default axiosInstance;   
+axiosInstance.interceptors.request.use(
+  (config) => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('fenix_token');
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
+axiosInstance.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('fenix_token');
+        localStorage.removeItem('fenix_user');
+        window.location.href = '/';
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default axiosInstance;

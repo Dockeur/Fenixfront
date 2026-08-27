@@ -4,94 +4,25 @@ import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-
-// --- Imports Redux et Types ---
 import { useDispatch, useSelector } from "react-redux";
-import { fetchAuthorDetails } from "@/src/store/features/author/authorSlice";
+import { fetchAuthorDetails, AuthorDetail } from "@/src/store/features/author/authorSlice";
 import { RootState, AppDispatch } from "@/src/store/store";
-
-// --- Imports de Composants Locaux ---
 import MainLayout from "../../components/partials/mainlayout";
-import Newsletter from "../../components/newsletter";
-import WishesComponent from "../../components/WishesComponent";
-import { API_URLE } from "../../components/Url";
+import { getImageUrl } from "../../components/Url";
+import { User, Globe, Calendar, BookOpen, MapPin, Mail, Hash } from "lucide-react";
 
-const BASE_URL = "https://backend.fenix-book.com";
-
-// --- Interfaces ---
-interface Book {
-    id: number;
-    title: string;
-    description: string;
-    image: string;
-    status: string;
-    category: string;
-    language: string;
-    niveau: string;
-    pub_date: string;
-    price_n: string;
-    price_p: string;
-    isbn: string;
-}
-
-interface AuthorEvent {
-    id: number;
-    name: string;
-    description: string;
-    eventdate: string;
-    enddate: string;
-    type: string;
-    frome: string;
-    image: string | null;
-    user_id: string;
-    author_id: string;
-}
-
-interface AuthorState {
-    id: number;
-    name: string;
-    gender: string;
-    country: string;
-    imageauthor: string | null;
-    description: string;
-    date_nais: string | null;
-    email: string | null;
-    created_at: string;
-    updated_at: string;
-    books: Book[];
-    events: AuthorEvent[];
-}
-
-// --- Fonctions Utilitaires ---
-const truncateDescription = (description: string | undefined, maxLength: number): string => {
-    if (!description) return "";
-    return description.length > maxLength ? `${description.slice(0, maxLength)}...` : description;
+const truncateDescription = (desc: string | undefined, max: number): string => {
+    if (!desc) return "";
+    return desc.length > max ? `${desc.slice(0, max)}...` : desc;
 };
 
 const formatDate = (dateString: string | null) => {
     if (!dateString) return "Non disponible";
     try {
-        const options: Intl.DateTimeFormatOptions = { 
-            year: 'numeric', 
-            month: 'long', 
-            day: 'numeric' 
-        };
-        return new Date(dateString).toLocaleDateString('fr-FR', options);
-    } catch (e) {
+        return new Date(dateString).toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' });
+    } catch {
         return dateString;
     }
-};
-
-const formatPrice = (price: string, isXAF: boolean = true) => {
-    // Taux de conversion approximatif : 1 USD = 600 XAF
-    const CONVERSION_RATE = 600;
-    const priceInUSD = isXAF ? parseInt(price) / CONVERSION_RATE : parseInt(price);
-    
-    return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        minimumFractionDigits: 2
-    }).format(priceInUSD);
 };
 
 export default function AuthorDetailsPage() {
@@ -99,38 +30,30 @@ export default function AuthorDetailsPage() {
     const router = useRouter();
     const dispatch = useDispatch<AppDispatch>();
 
-    // 1. Extraction et conversion de l'ID
-    const authorIdString = params?.authorId;
-    const authorId = authorIdString ? parseInt(authorIdString as string, 10) : null;
+    const authorId = params?.authorId ? parseInt(params.authorId as string, 10) : null;
+    const { selectedAuthor: author, loading, error } = useSelector((state: RootState) => state.authors);
 
-    // 2. Récupération du store avec cast explicite
-    const { selectedAuthor, loading, error } = useSelector(
-        (state: RootState) => state.authors
-    );
-    
-    const author = selectedAuthor as unknown as AuthorState | null;
-
-    // 3. Logique de Pagination
     const [currentPage, setCurrentPage] = useState(1);
+    const [activeTab, setActiveTab] = useState<'books' | 'events'>('books');
     const itemsPerPage = 6;
 
     const books = useMemo(() => author?.books || [], [author]);
     const events = useMemo(() => author?.events || [], [author]);
-    const totalPages = Math.ceil(books.length / itemsPerPage);
+    const totalPages = Math.ceil((activeTab === 'books' ? books : events).length / itemsPerPage);
 
-    const currentBooks = useMemo(() => {
-        const startIndex = (currentPage - 1) * itemsPerPage;
-        return books.slice(startIndex, startIndex + itemsPerPage);
-    }, [books, currentPage]);
+    const currentItems = useMemo(() => {
+        const items = activeTab === 'books' ? books : events;
+        const start = (currentPage - 1) * itemsPerPage;
+        return items.slice(start, start + itemsPerPage);
+    }, [books, events, currentPage, activeTab]);
 
     const handlePageChange = useCallback((pageNumber: number) => {
         if (pageNumber >= 1 && pageNumber <= totalPages) {
             setCurrentPage(pageNumber);
-            document.getElementById('bibliography-section')?.scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('works-section')?.scrollIntoView({ behavior: 'smooth' });
         }
     }, [totalPages]);
 
-    // 4. Effet de chargement
     useEffect(() => {
         window.scrollTo(0, 0);
         if (authorId && !isNaN(authorId)) {
@@ -138,310 +61,246 @@ export default function AuthorDetailsPage() {
         }
     }, [authorId, dispatch]);
 
-    // 5. États de chargement et d'erreur
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [activeTab]);
+
     if (loading && !author) {
         return (
-            <div className="flex justify-center items-center h-screen">
-                <p className="text-xl animate-pulse">Chargement des détails de l'auteur...</p>
-            </div>
+            <MainLayout>
+                <div className="flex min-h-screen items-center justify-center pt-[72px] lg:pt-[168px]">
+                    <div className="flex flex-col items-center gap-4">
+                        <div className="h-12 w-12 animate-spin rounded-full border-4 border-[var(--fenix-blue)] border-t-transparent" />
+                        <p className="text-sm font-medium text-[var(--fenix-muted)]">Chargement du profil...</p>
+                    </div>
+                </div>
+            </MainLayout>
         );
     }
 
     if (error) {
         return (
-            <div className="text-center p-10">
-                <p className="text-red-600 mb-4">Erreur : {error}</p>
-                <button onClick={() => window.location.reload()} className="bg-orange-500 text-white px-4 py-2 rounded">Réessayer</button>
-            </div>
+            <MainLayout>
+                <div className="flex min-h-[60vh] items-center justify-center px-4 pt-[72px] lg:pt-[168px]">
+                    <div className="w-full max-w-md rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+                        <p className="text-sm font-bold text-red-600">Erreur de chargement</p>
+                        <p className="mt-2 text-sm text-red-500">{error}</p>
+                        <Link href="/author" className="mt-4 inline-block rounded-xl bg-[var(--fenix-blue)] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[var(--fenix-blue-dark)]">
+                            Retour aux auteurs
+                        </Link>
+                    </div>
+                </div>
+            </MainLayout>
         );
     }
 
     if (!author) {
-        return <p className="text-center p-10">Aucun auteur trouvé.</p>;
+        return (
+            <MainLayout>
+                <div className="flex min-h-[60vh] items-center justify-center pt-[72px] lg:pt-[168px]">
+                    <p className="text-sm text-[var(--fenix-muted)]">Auteur introuvable.</p>
+                </div>
+            </MainLayout>
+        );
     }
 
-    // JSON-LD pour le SEO
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'Person',
-        name: author.name,
-        image: author.imageauthor ? `${BASE_URL}/images/authors/${author.imageauthor}` : undefined,
-        description: author.description,
-        url: `https://votrelibrairie.com/authors/${authorId}`,
-        jobTitle: 'Auteur',
-        gender: author.gender,
-        birthDate: author.date_nais,
-        email: author.email,
-    };
-
     return (
-        <>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
+        <MainLayout>
+            <div className="bg-gradient-to-b from-white via-[var(--fenix-sand)]/30 to-white min-h-screen">
 
-            <div className="bg-white">
-                <MainLayout>
-                    {/* Header Section */}
-                    <div className="w-full h-[300px] pt-40 bg-gradient-to-r from-orange-50 to-yellow-50">
-                        <div className="container h-full flex items-center">
-                            <div>
-                                <h1 className="md:text-5xl text-3xl font-extrabold text-[#333] mb-2">
-                                    {author.name}
-                                </h1>
-                                <p className="text-gray-600 text-lg">
-                                    {author.gender} • {author.country}
-                                </p>
-                            </div>
+                {/* Hero */}
+                <div className="w-full bg-gradient-to-r from-[#1a2d36] to-[var(--fenix-blue-dark)] pt-[72px] lg:pt-[168px] pb-16">
+                    <div className="container flex flex-col lg:flex-row items-center gap-10">
+                        <div className="relative w-[200px] h-[200px] lg:w-[260px] lg:h-[260px] rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 flex-shrink-0">
+                            {author.imageauthor ? (
+                                <Image
+                                    src={getImageUrl('authors', author.imageauthor)}
+                                    alt={author.name}
+                                    fill
+                                    unoptimized
+                                    className="object-cover"
+                                />
+                            ) : (
+                                <div className="w-full h-full bg-white/10 flex items-center justify-center">
+                                    <User size={64} className="text-white/40" />
+                                </div>
+                            )}
                         </div>
-                    </div>
-
-                    {/* Bio Section */}
-                    <div className="w-full bg-white shadow-inner">
-                        <div className="container py-14 flex flex-col lg:flex-row gap-10">
-                            <div className="lg:w-[40%] w-full relative h-[450px]">
-                                {author.imageauthor ? (
-                                    <Image
-                                        src={`${BASE_URL}/images/authors/${author.imageauthor}`}
-                                        alt={author.name}
-                                        fill
-                                        sizes="(max-width: 1024px) 100vw, 40vw"
-                                        className="object-cover rounded-xl shadow-2xl"
-                                    />
-                                ) : (
-                                    <div className="w-full h-full bg-gray-200 rounded-xl flex items-center justify-center text-gray-500">
-                                        Aucune image
+                        <div className="text-white text-center lg:text-left">
+                            <h1 className="text-3xl font-black md:text-5xl">{author.name}</h1>
+                            <div className="mt-4 flex flex-wrap items-center gap-4 justify-center lg:justify-start text-white/70 text-sm">
+                                {author.gender && (
+                                    <div className="flex items-center gap-2">
+                                        <User size={16} className="text-[var(--fenix-orange)]" />
+                                        <span>{author.gender}</span>
+                                    </div>
+                                )}
+                                {author.country && (
+                                    <div className="flex items-center gap-2 border-l border-white/20 pl-4">
+                                        <Globe size={16} className="text-[var(--fenix-orange)]" />
+                                        <span>{author.country}</span>
+                                    </div>
+                                )}
+                                {author.date_nais && (
+                                    <div className="flex items-center gap-2 border-l border-white/20 pl-4">
+                                        <Calendar size={16} className="text-[var(--fenix-orange)]" />
+                                        <span>{formatDate(author.date_nais)}</span>
                                     </div>
                                 )}
                             </div>
-
-                            <div className="lg:w-[60%] w-full flex flex-col gap-6 pt-4">
-                                <div>
-                                    <h2 className="font-extrabold text-4xl text-gray-800 border-b pb-3 mb-4">
-                                        {author.name}
-                                    </h2>
-                                    
-                                    {/* Informations détaillées */}
-                                    <div className="grid md:grid-cols-2 grid-cols-1 gap-4 bg-gray-50 p-6 rounded-lg">
-                                        <div className="flex flex-col">
-                                            <span className="text-sm text-gray-500 font-semibold">Genre</span>
-                                            <span className="text-gray-800 font-medium">{author.gender}</span>
-                                        </div>
-                                        
-                                        <div className="flex flex-col">
-                                            <span className="text-sm text-gray-500 font-semibold">Pays</span>
-                                            <span className="text-gray-800 font-medium">{author.country}</span>
-                                        </div>
-                                        
-                                        {author.date_nais && (
-                                            <div className="flex flex-col">
-                                                <span className="text-sm text-gray-500 font-semibold">Date de naissance</span>
-                                                <span className="text-gray-800 font-medium">{formatDate(author.date_nais)}</span>
-                                            </div>
-                                        )}
-                                        
-                                        {author.email && (
-                                            <div className="flex flex-col">
-                                                <span className="text-sm text-gray-500 font-semibold">Email</span>
-                                                <a href={`mailto:${author.email}`} className="text-orange-600 font-medium hover:underline">
-                                                    {author.email}
-                                                </a>
-                                            </div>
-                                        )}
-                                        
-                                        <div className="flex flex-col">
-                                            <span className="text-sm text-gray-500 font-semibold">Nombre d'ouvrages</span>
-                                            <span className="text-gray-800 font-medium">{books.length}</span>
-                                        </div>
-                                        
-                                        <div className="flex flex-col">
-                                            <span className="text-sm text-gray-500 font-semibold">Membre depuis</span>
-                                            <span className="text-gray-800 font-medium">{formatDate(author.created_at)}</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <h3 className="font-bold text-2xl text-gray-800 mb-3">Biographie</h3>
-                                    <p className="leading-relaxed text-gray-700 whitespace-pre-line">
-                                        {author.description || "Aucune biographie disponible."}
-                                    </p>
-                                </div>
+                            <div className="mt-4 flex gap-4 justify-center lg:justify-start">
+                                <span className="rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold">
+                                    📚 {books.length} ouvrage{books.length !== 1 ? 's' : ''}
+                                </span>
+                                {events.length > 0 && (
+                                    <span className="rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold">
+                                        📅 {events.length} événement{events.length !== 1 ? 's' : ''}
+                                    </span>
+                                )}
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    {/* Bibliography Section avec TOUTES les infos des livres */}
-                    <div id="bibliography-section" className='w-full bg-[#fcfcfc] py-20'>
-                        <div className='container'>
-                            <h2 className='text-4xl font-bold mb-10 text-center text-gray-800'>
-                                 📚 Ouvrages de {author.name} ({books.length})
-                            </h2>
+                {/* Bio */}
+                <div className="container py-12">
+                    <div className="rounded-2xl border border-[var(--fenix-border)] bg-white p-6 shadow-sm sm:p-8">
+                        <h2 className="text-xl font-black text-[var(--fenix-text)] mb-4">Biographie</h2>
+                        <p className="text-sm leading-relaxed text-[var(--fenix-muted)] whitespace-pre-line">
+                            {author.description || "Aucune biographie disponible."}
+                        </p>
+                        {author.email && (
+                            <div className="mt-6 flex items-center gap-2 text-sm text-[var(--fenix-muted)]">
+                                <Mail size={16} className="text-[var(--fenix-blue)]" />
+                                <a href={`mailto:${author.email}`} className="font-medium text-[var(--fenix-blue)] hover:underline">{author.email}</a>
+                            </div>
+                        )}
+                    </div>
+                </div>
 
-                            {books.length > 0 ? (
-                                <>
-                                    <div className='grid xl:grid-cols-3 lg:grid-cols-2 md:grid-cols-2 grid-cols-1 gap-6'>
-                                        {currentBooks.map((book) => (
-                                            <div key={book.id} className="border border-gray-300 shadow-md flex flex-col bg-white rounded-lg overflow-hidden hover:shadow-xl transition-shadow">
-                                                <div className="h-[400px] w-full relative">
-                                                    <img 
-                                                        src={`${API_URLE}/images/books/${book.image}`}
-                                                        alt={book.title} 
-                                                        className='w-full h-full object-cover object-center' 
-                                                    />
-                                                    <div className="absolute top-4 left-4 bg-[#F2D873] px-3 py-1 rounded-full text-[11px] font-bold uppercase shadow-md">
-                                                        {book.status}
-                                                    </div>
-                                                </div>
-                                                
-                                                <div className="w-full flex flex-col p-5 gap-3">
-                                                    <h3 className="font-bold text-[18px] line-clamp-2 text-gray-800">
-                                                        {book.title}
-                                                    </h3>
-                                                    
-                                                    <p className="text-sm text-gray-600 line-clamp-3">
-                                                        {book.description}
-                                                    </p>
-                                                    
-                                                    {/* Informations détaillées du livre */}
-                                                    <div className="flex flex-col gap-2 text-xs text-gray-600 border-t pt-3">
-                                                        <div className="flex justify-between">
-                                                            <span className="font-semibold">Catégorie:</span>
-                                                            <span className="text-orange-600">{book.category}</span>
-                                                        </div>
-                                                        <div className="flex justify-between">
-                                                            <span className="font-semibold">Langue:</span>
-                                                            <span>{book.language}</span>
-                                                        </div>
-                                                        <div className="flex justify-between">
-                                                            <span className="font-semibold">Niveau:</span>
-                                                            <span>{book.niveau}</span>
-                                                        </div>
-                                                        {book.isbn && (
-                                                            <div className="flex justify-between">
-                                                                <span className="font-semibold">ISBN:</span>
-                                                                <span className="font-mono">{book.isbn}</span>
-                                                            </div>
-                                                        )}
-                                                        <div className="flex justify-between">
-                                                            <span className="font-semibold">Date de publication:</span>
-                                                            <span>{formatDate(book.pub_date)}</span>
-                                                        </div>
-                                                    </div>
-                                                    
-                                                    {/* Prix */}
-                                                    <div className="flex justify-between items-center border-t pt-3 mt-2">
-                                                        <div className="flex flex-col">
-                                                            <span className="text-xs text-gray-500">Prix numérique</span>
-                                                            <span className="font-bold text-orange-600">{formatPrice(book.price_n)}</span>
-                                                        </div>
-                                                        <div className="flex flex-col text-right">
-                                                            <span className="text-xs text-gray-500">Prix papier</span>
-                                                            <span className="font-bold text-gray-800">{formatPrice(book.price_p)}</span>
-                                                        </div>
-                                                    </div>
-                                                    
-                                                    <Link 
-                                                        href={`/book/${book.id}`} 
-                                                        className="mt-3 w-full bg-orange-500 text-white text-center py-3 rounded-lg font-bold hover:bg-orange-600 transition-colors"
-                                                    >
-                                                        Voir les détails →
-                                                    </Link>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-
-                                    {/* Pagination */}
-                                    {totalPages > 1 && (
-                                        <div className='flex w-full justify-center mt-10 space-x-3'>
-                                            <button
-                                                onClick={() => handlePageChange(currentPage - 1)}
-                                                disabled={currentPage === 1}
-                                                className={`px-4 py-2 text-sm font-semibold rounded-full transition-all ${
-                                                    currentPage === 1
-                                                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                                                }`}
-                                            >
-                                                ← Précédent
-                                            </button>
-                                            
-                                            {Array.from({ length: totalPages }, (_, i) => (
-                                                <button
-                                                    key={i + 1}
-                                                    onClick={() => handlePageChange(i + 1)}
-                                                    className={`px-4 py-2 text-sm font-semibold rounded-full transition-all ${
-                                                        currentPage === i + 1
-                                                            ? 'bg-orange-500 text-white shadow-lg scale-110'
-                                                            : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                                                    }`}
-                                                >
-                                                    {i + 1}
-                                                </button>
-                                            ))}
-                                            
-                                            <button
-                                                onClick={() => handlePageChange(currentPage + 1)}
-                                                disabled={currentPage === totalPages}
-                                                className={`px-4 py-2 text-sm font-semibold rounded-full transition-all ${
-                                                    currentPage === totalPages
-                                                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                                                }`}
-                                            >
-                                                Suivant →
-                                            </button>
-                                        </div>
-                                    )}
-                                </>
-                            ) : (
-                                <p className="text-center text-gray-500">Cet auteur n'a pas encore d'ouvrages.</p>
-                            )}
-                        </div>
+                {/* Tabs */}
+                <div id="works-section" className="container pb-12">
+                    <div className="flex gap-3 mb-8">
+                        <button
+                            onClick={() => setActiveTab('books')}
+                            className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all ${
+                                activeTab === 'books'
+                                    ? 'bg-[var(--fenix-blue)] text-white shadow-md'
+                                    : 'bg-white text-[var(--fenix-muted)] border border-slate-200 hover:border-[var(--fenix-blue)]'
+                            }`}
+                        >
+                            📚 Ouvrages ({books.length})
+                        </button>
+                        {events.length > 0 && (
+                            <button
+                                onClick={() => setActiveTab('events')}
+                                className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all ${
+                                    activeTab === 'events'
+                                        ? 'bg-[var(--fenix-blue)] text-white shadow-md'
+                                        : 'bg-white text-[var(--fenix-muted)] border border-slate-200 hover:border-[var(--fenix-blue)]'
+                                }`}
+                            >
+                                📅 Événements ({events.length})
+                            </button>
+                        )}
                     </div>
 
-                    {/* Events Section */}
-                    {events.length > 0 && (
-                        <div className='w-full bg-white py-20'>
-                            <div className='container'>
-                                <h2 className='text-4xl font-bold mb-10 text-center text-gray-800'>
-                                    📅 Événements ({events.length})
-                                </h2>
-                                <div className='grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-6'>
-                                    {events.map((event) => (
-                                        <div key={event.id} className='p-6 border border-gray-200 rounded-lg shadow-md hover:border-orange-400 transition-all bg-white'>
-                                            <div className='px-3 py-1 bg-yellow-400 text-xs font-bold rounded-full mb-3 inline-block'>
-                                                {formatDate(event.eventdate)}
+                    {activeTab === 'books' ? (
+                        books.length > 0 ? (
+                            <>
+                                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                    {currentItems.map((book: any) => (
+                                        <Link key={book.id} href={`/book/${book.id}`} className="group rounded-2xl border border-[var(--fenix-border)] bg-white overflow-hidden shadow-sm hover:shadow-xl transition-all">
+                                            <div className="relative aspect-[3/4] overflow-hidden">
+                                                <Image
+                                                    src={getImageUrl('books', book.image)}
+                                                    alt={book.title}
+                                                    fill
+                                                    unoptimized
+                                                    className="object-cover group-hover:scale-110 transition-transform duration-500"
+                                                />
+                                                <div className="absolute top-3 left-3 bg-[var(--fenix-orange-light)] text-[var(--fenix-orange)] text-[11px] font-bold px-3 py-1 rounded-full">
+                                                    {book.status}
+                                                </div>
                                             </div>
-                                            <span className="text-xs text-gray-500 block mb-2">{event.type}</span>
-                                            <h3 className="text-xl font-bold mb-2">{event.name}</h3>
-                                            <p className='text-sm text-gray-600 mb-4'>
-                                                {truncateDescription(event.description, 120)}
-                                            </p>
-                                            {event.frome && (
-                                                <p className="text-xs text-gray-500 mb-3">📍 {event.frome}</p>
-                                            )}
-                                            <Link href="#" className="text-orange-600 text-sm font-bold hover:underline">
-                                                Voir les détails ›
-                                            </Link>
-                                        </div>
+                                            <div className="p-5">
+                                                <h3 className="font-bold text-[var(--fenix-text)] line-clamp-2 mb-2 group-hover:text-[var(--fenix-orange)] transition-colors">{book.title}</h3>
+                                                <p className="text-xs text-[var(--fenix-muted)] line-clamp-2 mb-3">{book.description}</p>
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-[var(--fenix-orange)] font-bold text-sm">{book.price_p} FCFA</span>
+                                                    <span className="text-[11px] font-bold text-[var(--fenix-orange)]">Voir →</span>
+                                                </div>
+                                            </div>
+                                        </Link>
                                     ))}
                                 </div>
+                                {totalPages > 1 && (
+                                    <div className="mt-8 flex flex-wrap justify-center gap-2">
+                                        <button onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}
+                                            className={`rounded-xl border px-4 py-2 text-sm font-semibold transition ${currentPage === 1 ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400' : 'border-slate-200 bg-white text-slate-700 hover:border-[var(--fenix-blue)]'}`}>
+                                            Précédent
+                                        </button>
+                                        {Array.from({ length: totalPages }, (_, i) => (
+                                            <button key={i + 1} onClick={() => handlePageChange(i + 1)}
+                                                className={`h-10 w-10 rounded-xl border text-sm font-semibold transition ${currentPage === i + 1 ? 'border-[var(--fenix-blue)] bg-[var(--fenix-blue)] text-white shadow-md' : 'border-slate-200 bg-white text-slate-700 hover:border-[var(--fenix-orange)]'}`}>
+                                                {i + 1}
+                                            </button>
+                                        ))}
+                                        <button onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages}
+                                            className={`rounded-xl border px-4 py-2 text-sm font-semibold transition ${currentPage === totalPages ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400' : 'border-slate-200 bg-white text-slate-700 hover:border-[var(--fenix-blue)]'}`}>
+                                            Suivant
+                                        </button>
+                                    </div>
+                                )}
+                            </>
+                        ) : (
+                            <div className="rounded-2xl border border-dashed border-slate-300 bg-white/80 px-6 py-12 text-center">
+                                <p className="text-sm text-[var(--fenix-muted)]">Cet auteur n&apos;a pas encore d&apos;ouvrages.</p>
                             </div>
-                        </div>
+                        )
+                    ) : (
+                        events.length > 0 ? (
+                            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                                {currentItems.map((event: any) => (
+                                    <div key={event.id} className="rounded-2xl border border-[var(--fenix-border)] bg-white p-6 shadow-sm hover:shadow-xl transition-all">
+                                        <div className="bg-[var(--fenix-orange-light)] text-[var(--fenix-orange)] text-[11px] font-bold px-3 py-1 rounded-full inline-block mb-3">
+                                            {formatDate(event.eventdate)}
+                                        </div>
+                                        <span className="text-[11px] text-[var(--fenix-muted)] block mb-2">{event.type}</span>
+                                        <h3 className="font-bold text-[var(--fenix-text)] mb-2">{event.name}</h3>
+                                        <p className="text-xs text-[var(--fenix-muted)] mb-3">{truncateDescription(event.description, 120)}</p>
+                                        {event.frome && (
+                                            <div className="flex items-center gap-1 text-xs text-[var(--fenix-muted)]">
+                                                <MapPin size={12} /> {event.frome}
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="rounded-2xl border border-dashed border-slate-300 bg-white/80 px-6 py-12 text-center">
+                                <p className="text-sm text-[var(--fenix-muted)]">Aucun événement pour cet auteur.</p>
+                            </div>
+                        )
                     )}
+                </div>
 
-                    <WishesComponent
-                        title='Souhaiterais-tu devenir aussi auteur chez nous ?'
-                        textbuton='OUI JE VEUX DEVENIR AUTEUR'
-                        handleFunction={() => router.push("/manuscrit")}
-                    />
-
-                    <Newsletter />
-                </MainLayout>
+                {/* CTA */}
+                <div className="w-full bg-white py-16">
+                    <div className="container mx-auto flex flex-col items-center justify-center gap-6 px-4 text-center">
+                        <div className="h-[3px] w-[77px] bg-[var(--fenix-orange)]" />
+                        <h2 className="text-2xl font-black text-[var(--fenix-text)] md:text-3xl">
+                            Souhaites-tu devenir aussi auteur chez nous ?
+                        </h2>
+                        <button
+                            onClick={() => router.push("/manuscrit")}
+                            className="rounded-xl bg-[var(--fenix-blue)] px-8 py-4 text-sm font-bold text-white transition-all hover:bg-[var(--fenix-blue-dark)] hover:shadow-lg active:scale-95"
+                        >
+                            Soumettre mon manuscrit
+                        </button>
+                    </div>
+                </div>
             </div>
-        </>
+        </MainLayout>
     );
 }

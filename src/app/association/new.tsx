@@ -1,12 +1,8 @@
 "use client"
-
 import Image from 'next/image'
 import { useState, useEffect } from 'react'
-// Import direct de Swiper (on gérera le rendu client via le useEffect)
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Pagination, Navigation } from 'swiper/modules'
-
-// Import des styles obligatoires
 import 'swiper/css'
 import 'swiper/css/pagination'
 import 'swiper/css/navigation'
@@ -23,7 +19,7 @@ const New: React.FC = () => {
             description: "Participez à notre concours en soumettant une nouvelle originale sur le thème 'Histoires qui unissent'.",
             startDate: "1er décembre 2024",
             endDate: "31 janvier 2025",
-            image: "/assets/hearderback.jpg" // Assurez-vous que ce fichier existe dans /public/assets/
+            image: "/assets/hearderback.jpg"
         },
         {
             id: 2,
@@ -49,69 +45,68 @@ const New: React.FC = () => {
         setMounted(true)
     }, [])
 
-    // Empêche l'erreur d'hydratation en ne rendant rien côté serveur
     if (!mounted) return null
 
     return (
-        <div className="w-full bg-gray-100 py-20 min-h-[600px]">
-            <div className="w-full max-w-7xl mx-auto px-4">
-                <div className="text-center mb-12">
-                    <p className="text-xs font-bold text-orange-500 mb-2 uppercase tracking-widest">Actualités et Projets</p>
-                    <h2 className="text-4xl font-bold text-gray-800">Actualités de l'Association</h2>
+        <div className="w-full bg-white py-20 lg:py-28">
+            <div className="container mx-auto px-6 space-y-16">
+                <div className="text-center space-y-4">
+                    <div className="inline-flex items-center gap-2 bg-[var(--fenix-orange)]/10 text-[var(--fenix-orange)] rounded-full px-5 py-2 text-sm font-semibold">
+                        Actualités et projets
+                    </div>
+                    <h2 className="text-3xl lg:text-5xl font-extrabold text-[var(--fenix-text)]">
+                        Actualités de l&apos;Association
+                    </h2>
                 </div>
-                
-                <div className='w-full relative px-10'>
+
+                <div className="w-full relative px-4 lg:px-12">
                     <Swiper
                         modules={[Pagination, Navigation]}
                         slidesPerView={1}
                         spaceBetween={30}
                         loop={true}
                         grabCursor={true}
-                        // navigation={true}
                         pagination={{ clickable: true }}
                         onSlideChange={(swiper) => setCurrentIndex(swiper.realIndex)}
-                        className="mySwiper !pb-14"
+                        className="!pb-16"
                     >
                         {liste.map((item) => (
                             <SwiperSlide key={item.id}>
-                                <div className='w-full flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-0 p-4 lg:p-8'>
-                                    
-                                    {/* Image */}
-                                    <div className='relative lg:w-[450px] w-full h-[300px] lg:h-[400px] overflow-hidden rounded-xl shadow-2xl z-20'>
+                                <div className="flex flex-col lg:flex-row items-center gap-0 lg:gap-0">
+                                    <div className="relative lg:w-[450px] w-full h-[280px] lg:h-[380px] overflow-hidden rounded-2xl lg:rounded-r-none shadow-xl z-20">
                                         <Image
                                             src={item.image}
                                             alt={item.name}
                                             fill
                                             priority
+                                            unoptimized
                                             className="object-cover"
                                         />
-                                        <div className='absolute inset-0 bg-gradient-to-t from-black/60 to-transparent'></div>
+                                        <div className="absolute inset-0 bg-gradient-to-t from-[var(--fenix-blue)]/60 to-transparent"></div>
+                                        <div className="absolute bottom-6 left-6">
+                                            <span className="bg-[var(--fenix-orange)] text-white text-xs font-bold px-4 py-1.5 rounded-full">
+                                                {item.category}
+                                            </span>
+                                        </div>
                                     </div>
-                                    
-                                    {/* Carte de contenu */}
-                                    <div className='w-full lg:w-[550px]  bg-white rounded-xl shadow-xl lg:-ml-20 p-8 lg:pl-24 flex flex-col justify-center gap-5 z-10'>
-                                        <span className='inline-block self-start text-xs font-bold bg-yellow-400 text-gray-900 px-4 py-1.5 rounded-full'>
-                                            {item.category}
-                                        </span>
-                                        
-                                        <h3 className='text-2xl lg:text-3xl font-bold text-gray-900 leading-tight'>
+                                    <div className="lg:w-[550px] w-full bg-white rounded-2xl lg:rounded-l-none lg:-ml-8 p-8 lg:p-10 flex flex-col justify-center gap-5 shadow-xl z-10 border border-[var(--fenix-border)]">
+                                        <h3 className="text-2xl font-extrabold text-[var(--fenix-text)] leading-tight">
                                             {item.name}
                                         </h3>
-                                        
-                                        <p className='text-gray-600 leading-relaxed text-sm lg:text-base'>
+                                        <p className="text-[var(--fenix-muted)] leading-relaxed text-sm">
                                             {item.description}
                                         </p>
-                                        
-                                        <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 border-y py-4 my-2 text-xs lg:text-sm'>
-                                            <p className='text-gray-800 font-medium'>
-                                                📅 Début : <span className="text-gray-500 font-normal">{item.startDate}</span>
-                                            </p>
-                                            <p className='text-gray-800 font-medium'>
-                                                📅 Fin : <span className="text-gray-500 font-normal">{item.endDate}</span>
-                                            </p>
+                                        <div className="grid grid-cols-2 gap-4 border-y border-[var(--fenix-border)] py-4 text-sm">
+                                            <div>
+                                                <div className="text-xs text-[var(--fenix-muted)] mb-1">Début</div>
+                                                <div className="font-semibold text-[var(--fenix-text)]">{item.startDate}</div>
+                                            </div>
+                                            <div>
+                                                <div className="text-xs text-[var(--fenix-muted)] mb-1">Fin</div>
+                                                <div className="font-semibold text-[var(--fenix-text)]">{item.endDate}</div>
+                                            </div>
                                         </div>
-                                        
-                                        <button className='bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 self-start shadow-md'>
+                                        <button className="bg-[var(--fenix-blue)] hover:bg-[var(--fenix-blue-dark)] text-white font-bold py-3 px-8 rounded-xl transition-all duration-300 self-start shadow-md hover:shadow-lg hover:-translate-y-0.5">
                                             En savoir plus
                                         </button>
                                     </div>
@@ -121,28 +116,32 @@ const New: React.FC = () => {
                     </Swiper>
                 </div>
 
-                <div className="text-center mt-6">
-                    <p className="text-sm font-medium text-gray-500">
-                         {currentIndex + 1} / {liste.length}
+                <div className="text-center">
+                    <p className="text-sm font-semibold text-[var(--fenix-muted)]">
+                        {currentIndex + 1} / {liste.length}
                     </p>
                 </div>
             </div>
 
-            {/* Styles pour personnaliser Swiper */}
             <style jsx global>{`
                 .swiper-button-next, .swiper-button-prev {
-                    color: #f97316 !important;
+                    color: var(--fenix-orange) !important;
                     background: white;
-                    width: 50px !important;
-                    height: 50px !important;
+                    width: 48px !important;
+                    height: 48px !important;
                     border-radius: 50%;
-                    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+                    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+                    border: 2px solid var(--fenix-border);
+                }
+                .swiper-button-next:hover, .swiper-button-prev:hover {
+                    background: var(--fenix-orange) !important;
+                    color: white !important;
                 }
                 .swiper-button-next:after, .swiper-button-prev:after {
-                    font-size: 10px !important;
+                    font-size: 12px !important;
                 }
                 .swiper-pagination-bullet-active {
-                    background: #f97316 !important;
+                    background: var(--fenix-orange) !important;
                 }
             `}</style>
         </div>

@@ -1,19 +1,14 @@
 "use client"
 import React from 'react'
-import { Swiper, SwiperSlide } from 'swiper/react';
+import { Swiper, SwiperSlide } from 'swiper/react'
 import Image from 'next/image'
-
-// Import des styles Swiper
-import 'swiper/css';
-import 'swiper/css/effect-coverflow';
-import 'swiper/css/pagination';
-import './dream.css';
-
-// Import des modules
-import { EffectCoverflow, Pagination } from 'swiper/modules';
+import 'swiper/css'
+import 'swiper/css/effect-coverflow'
+import 'swiper/css/pagination'
+import './dream.css'
+import { EffectCoverflow, Pagination } from 'swiper/modules'
 
 const DreamAssoSection: React.FC = () => {
-    // Liste des images pour éviter la répétition manuelle
     const images = [
         "/assets/alvi.png",
         "/assets/alvi.png",
@@ -21,33 +16,28 @@ const DreamAssoSection: React.FC = () => {
         "/assets/alvi.png",
         "/assets/alvi.png",
         "/assets/alvi.png",
-    ];
-
-    
+    ]
 
     return (
-        <div className='w-full lg:h-[700px] h-[600px] bg_gray'>
-            <div className='w-full h-full container mx-auto py-16 space-y-16'>
-                <h2 className='text-[40px] text-white font-bold text-center'>
-                    Nos souvenirs
-                </h2>
-                
-                <div className='w-full h-[600px]'>
+        <div className="w-full bg_gray py-20 lg:py-28 overflow-hidden">
+            <div className="container mx-auto px-6 space-y-16">
+                <div className="text-center space-y-4">
+                    <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-5 py-2 text-sm font-medium text-white">
+                        Galerie
+                    </div>
+                    <h2 className="text-3xl lg:text-5xl font-extrabold text-white">
+                        Nos souvenirs
+                    </h2>
+                </div>
+                <div className="w-full">
                     <Swiper
                         effect="coverflow"
                         grabCursor={true}
                         centeredSlides={true}
-                        // Gestion du responsive sans utiliser l'objet 'window' directement
                         breakpoints={{
-                            320: {
-                                slidesPerView: 1,
-                            },
-                            528: {
-                                slidesPerView: 2,
-                            },
-                            968: {
-                                slidesPerView: 3,
-                            }
+                            320: { slidesPerView: 1 },
+                            528: { slidesPerView: 2 },
+                            968: { slidesPerView: 3 }
                         }}
                         spaceBetween={20}
                         coverflowEffect={{
@@ -63,13 +53,14 @@ const DreamAssoSection: React.FC = () => {
                     >
                         {images.map((src, index) => (
                             <SwiperSlide key={index}>
-                                <div className='bg-white rounded-lg overflow-hidden'>
+                                <div className="bg-white rounded-2xl overflow-hidden shadow-xl h-full">
                                     <Image
                                         src={src}
                                         alt={`Souvenir ${index + 1}`}
                                         width={297}
                                         height={345}
-                                        className="w-[297px] h-[345px] object-cover rounded-lg shadow-md"
+                                        unoptimized
+                                        className="w-full h-full object-cover"
                                     />
                                 </div>
                             </SwiperSlide>
@@ -81,4 +72,4 @@ const DreamAssoSection: React.FC = () => {
     )
 }
 
-export default DreamAssoSection;
+export default DreamAssoSection

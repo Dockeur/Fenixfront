@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import MainLayout from '../../components/partials/mainlayout';
 import Newsletter from '../../components/newsletter';
+import { getImageUrl } from '../../components/Url';
 import { User, Globe, Calendar, MessageCircle } from 'lucide-react';
 
 interface BookDetailClientProps {
@@ -138,10 +139,11 @@ const BookDetailClient: React.FC<BookDetailClientProps> = ({ bookIdString }) => 
                             
                             <div className='w-full md:w-[40%] aspect-[3/4] relative shadow-2xl rounded-lg overflow-hidden'>
                                 <Image
-                                    src={`https://backend.fenix-book.com/images/books/${encodeURIComponent(book.image)}`}
+                                    src={getImageUrl('books', book.image)}
                                     alt={`Couverture du livre ${book.title}`}
                                     priority
                                     fill
+                                    unoptimized
                                     sizes="(max-width: 768px) 100vw, 40vw"
                                     className="object-cover"
                                     onError={(e) => {
@@ -331,9 +333,10 @@ const BookDetailClient: React.FC<BookDetailClientProps> = ({ bookIdString }) => 
                                             </div>
                                             <div className='aspect-[3/4] relative overflow-hidden rounded-lg shadow-md group-hover:shadow-xl transition-shadow'>
                                                 <Image
-                                                    src={`https://backend.fenix-book.com/images/books/${encodeURIComponent(item.image)}`}
+                                                    src={getImageUrl('books', item.image)}
                                                     alt={item.title}
                                                     fill
+                                                    unoptimized
                                                     className='object-cover group-hover:scale-105 transition-transform duration-300'
                                                     onError={(e) => {
                                                         const target = e.target as HTMLImageElement;

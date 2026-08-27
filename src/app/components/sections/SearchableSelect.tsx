@@ -78,16 +78,16 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
 
 
     return (
-        <div className="z-999 relative cursor-pointer " ref={wrapperRef}>
-            <label className="sr-only">{label}</label>
-            <div 
-                className={`relative h-[56px] rounded-[8px] border ${isOpen ? 'border-blue-500 ring-2 ring-blue-500' : 'border-gray-300'} bg-white shadow-inner transition duration-150 cursor-pointer`}
+        <div className="relative z-20 cursor-pointer" ref={wrapperRef}>
+            <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-slate-600">{label}</label>
+            <div
+                className={`relative h-[60px] rounded-[14px] border bg-white shadow-[0_12px_25px_rgba(15,23,42,0.04)] transition-all duration-200 cursor-pointer ${
+                    isOpen ? 'border-[#357E96] ring-4 ring-[#357E96]/10' : 'border-[#e8e0d7] hover:border-[#cfc1af]'
+                }`}
                 onClick={() => {
                     setIsOpen(prev => !prev);
-                    // Si on ouvre, on remet le terme de recherche à vide si une valeur est déjà sélectionnée
                     if (!isOpen && value) {
-                         // On met le label de la valeur sélectionnée comme terme de recherche
-                         setSearchTerm(displayLabel);
+                        setSearchTerm(displayLabel);
                     } else if (!isOpen) {
                         setSearchTerm('');
                     }
@@ -99,52 +99,48 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
                     onChange={(e) => setSearchTerm(e.target.value)}
                     onFocus={() => setIsOpen(true)}
                     placeholder={placeholder}
-                    className="w-full h-full rounded-[8px] outline-none px-4 pr-10 text-gray-700 bg-transparent placeholder-gray-500"
+                    className="h-full w-full rounded-[14px] bg-transparent px-4 pr-11 text-sm font-medium text-slate-700 outline-none placeholder:text-slate-400"
                 />
-                
-                {/* Icône X pour effacer le filtre */}
+
                 {value && !isOpen && (
-                    <button 
+                    <button
                         onClick={handleClear}
-                        className="absolute right-8 top-1/2 transform -translate-y-1/2 p-1 text-gray-500 hover:text-gray-700 transition"
+                        className="absolute right-10 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
                         aria-label={`Effacer le filtre ${label}`}
                     >
-                        <X className="w-4 h-4" />
+                        <X className="h-4 w-4" />
                     </button>
                 )}
 
-                {/* Icône Chevron pour l'état ouvert/fermé */}
-                <ChevronDown className={`absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : 'rotate-0'}`} />
-
+                <ChevronDown className={`absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500 transition-transform duration-200 ${isOpen ? 'rotate-180' : 'rotate-0'}`} />
             </div>
 
-            {/* Dropdown Options */}
             {isOpen && (
-                <div className=" absolute z-999 w-full mt-1 max-h-60 overflow-y-auto bg-white border border-gray-300 rounded-lg shadow-lg">
-                    {/* Option par défaut (Tous) */}
+                <div className="absolute z-50 mt-2 w-full max-h-72 overflow-y-auto rounded-[16px] border border-slate-200 bg-white shadow-[0_24px_50px_rgba(15,23,42,0.12)]">
                     <div
                         key="all"
                         onClick={() => handleSelect('')}
-                        className={`p-3 text-sm cursor-pointer hover:bg-gray-100 ${value === '' ? 'bg-blue-50 font-semibold text-blue-700' : 'text-gray-700'}`}
+                        className={`cursor-pointer border-b border-slate-100 px-4 py-3 text-sm transition hover:bg-[#f7f3ee] ${
+                            value === '' ? 'bg-[#f7f3ee] font-semibold text-[#357E96]' : 'text-slate-700'
+                        }`}
                     >
                         {placeholder}
                     </div>
 
-                    {/* Options filtrées */}
                     {filteredOptions.length > 0 ? (
                         filteredOptions.map(option => (
                             <div
                                 key={option.value}
                                 onClick={() => handleSelect(option.value)}
-                                className={`p-3 text-sm cursor-pointer hover:bg-gray-100 ${value === option.value ? 'bg-blue-50 font-semibold text-blue-700' : 'text-gray-700'}`}
+                                className={`cursor-pointer px-4 py-3 text-sm transition hover:bg-[#f7f3ee] ${
+                                    value === option.value ? 'bg-[#f7f3ee] font-semibold text-[#357E96]' : 'text-slate-700'
+                                }`}
                             >
                                 {option.label}
                             </div>
                         ))
                     ) : (
-                        <div className="p-3 text-sm text-gray-500">
-                            Aucun résultat trouvé.
-                        </div>
+                        <div className="px-4 py-3 text-sm text-slate-500">Aucun résultat trouvé.</div>
                     )}
                 </div>
             )}

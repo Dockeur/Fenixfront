@@ -7,7 +7,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchAuthors, Author } from '@/src/store/features/author/authorSlice';
 import { RootState, AppDispatch } from '@/src/store/store';
 import FilterDropdown, { FilterItem } from '../components/FilterDropdown';
-import Newsletter from '../components/newsletter';
+import { getImageUrl } from '../components/Url';
+import { X } from 'lucide-react';
 
 const AllAuthor: React.FC = () => {
     const dispatch = useDispatch<AppDispatch>();
@@ -15,13 +16,12 @@ const AllAuthor: React.FC = () => {
 
     const [currentPage, setCurrentPage] = useState(1);
     const [selectedLetters, setSelectedLetters] = useState<string[]>([]);
-    const itemsPerPage = 8; // Comme votre ancienne version (authorsPerPage)
+    const itemsPerPage = 8;
 
     useEffect(() => {
         dispatch(fetchAuthors());
     }, [dispatch]);
 
-    // --- Données du Dropdown ---
     const filtersData: FilterItem[] = useMemo(() => {
         const counts: { [key: string]: number } = {};
         authors.forEach(author => {
@@ -37,7 +37,6 @@ const AllAuthor: React.FC = () => {
         }));
     }, [authors]);
 
-    // --- Filtrage (comme votre useEffect de filtrage) ---
     const filteredAuthors = useMemo(() => {
         if (selectedLetters.length === 0) return authors;
         const selectedSet = new Set(selectedLetters);
@@ -47,104 +46,165 @@ const AllAuthor: React.FC = () => {
         });
     }, [authors, selectedLetters]);
 
-    // Gestion du changement de filtre
     const handleFilterChange = (newSelectedLetters: string[]) => {
         setSelectedLetters(newSelectedLetters);
-        setCurrentPage(1); // Reset comme dans votre code
+        setCurrentPage(1);
     };
 
-    // ✅ PAGINATION - EXACTEMENT comme votre ancienne version
     const totalPages = Math.ceil(filteredAuthors.length / itemsPerPage);
     const startIndex = (currentPage - 1) * itemsPerPage;
     const currentAuthors = filteredAuthors.slice(startIndex, startIndex + itemsPerPage);
 
-    // ✅ Fonction simple comme handlePageChange
     const handlePageChange = (pageNumber: number) => {
         setCurrentPage(pageNumber);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    if (error) return <div className="p-10 text-center text-red-500">Erreur: {error}</div>;
+    if (error) {
+        return (
+            <div className="mx-auto max-w-4xl px-4 py-20">
+                <div className="rounded-2xl border border-red-200 bg-gradient-to-br from-red-50 via-white to-orange-50 p-8 text-center shadow-xl">
+                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
+                        <span className="text-2xl">⚠️</span>
+                    </div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-red-600">Connexion perturbée</p>
+                    <h3 className="mt-3 text-xl font-black text-[var(--fenix-text)]">Impossible de charger les auteurs</h3>
+                    <p className="mt-2 text-sm text-[var(--fenix-muted)]">{String(error)}</p>
+                    <button
+                        type="button"
+                        onClick={() => dispatch(fetchAuthors())}
+                        className="mt-6 rounded-xl bg-[var(--fenix-blue)] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[var(--fenix-blue-dark)] active:scale-95"
+                    >
+                        Réessayer
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
-        <div className="w-full min-h-screen bg-gray-50">
-            <div className="container mx-auto px-4 py-20 flex flex-col gap-8">
-                <FilterDropdown filtersData={filtersData} onFilterChange={handleFilterChange} />
+        <div className="w-full bg-[radial-gradient(circle_at_top,_#fffaf3_0%,_#f9fafb_35%,_#eef5f8_100%)]">
+            <div className="mx-auto w-full max-w-7xl px-4 pb-10">
+                <div className="-mt-8 mb-8">
+                    <div className="w-full rounded-2xl border border-[var(--fenix-border)] bg-white/95 p-5 shadow-xl backdrop-blur-sm sm:p-7 lg:p-8">
+                        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                            <div>
+                                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--fenix-blue)]">Filtrer</p>
+                                <h2 className="mt-1 text-lg font-black text-[var(--fenix-text)]">Parcourez nos auteurs</h2>
+                            </div>
+                            {selectedLetters.length > 0 && (
+                                <button
+                                    onClick={() => { setSelectedLetters([]); setCurrentPage(1); }}
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold text-red-600 transition hover:bg-red-100"
+                                >
+                                    <X size={14} />
+                                    Réinitialiser
+                                </button>
+                            )}
+                        </div>
+                        <FilterDropdown filtersData={filtersData} onFilterChange={handleFilterChange} />
+                    </div>
+                </div>
 
                 {loading ? (
-                    <div className="flex justify-center items-center h-[300px]">
-                        <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-orange-500" />
-                        <p className="text-gray-500 font-medium ml-4">Chargement des auteurs...</p>
+                    <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                        {Array.from({ length: 8 }).map((_, index) => (
+                            <div key={index} className="animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                                <div className="aspect-[3/4] w-full bg-slate-200" />
+                                <div className="space-y-3 p-5">
+                                    <div className="h-4 w-2/3 rounded-full bg-slate-200" />
+                                    <div className="h-3 w-1/2 rounded-full bg-slate-200" />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : filteredAuthors.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-slate-300 bg-white/80 px-6 py-12 text-center shadow-sm">
+                        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--fenix-orange-light)]">
+                            <span className="text-2xl">👤</span>
+                        </div>
+                        <p className="text-xl font-black text-[var(--fenix-text)]">Aucun auteur trouvé</p>
+                        <p className="mt-2 text-sm text-[var(--fenix-muted)]">Essayez d&apos;autres filtres ou réinitialisez la recherche.</p>
+                        <button
+                            onClick={() => { setSelectedLetters([]); setCurrentPage(1); }}
+                            className="mt-5 rounded-xl bg-[var(--fenix-blue)] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[var(--fenix-blue-dark)] active:scale-95"
+                        >
+                            Effacer les filtres
+                        </button>
                     </div>
                 ) : (
                     <>
-                        {filteredAuthors.length === 0 ? (
-                            <div className="bg-white p-12 rounded-2xl text-center shadow-sm">
-                                <p className="text-xl text-gray-400">😔 Aucun auteur trouvé.</p>
-                            </div>
-                        ) : (
-                            <>
-                             
-                                {/* Grille */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                                    {currentAuthors.map((author: Author) => (
-                                        <Link 
-                                            href={`/author/${author.id}`} 
-                                            key={author.id} 
-                                            className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100"
-                                        >
-                                            <div className="aspect-[3/4] relative">
-                                                <Image 
-                                                    src={`https://backend.fenix-book.com/images/authors/${author.imageauthor}`} 
-                                                    alt={author.name}
-                                                    fill
-                                                    unoptimized={true}
-                                                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                                                />
-                                            </div>
-                                            <div className="p-5 flex flex-col gap-2">
-                                                <h3 className="font-bold text-gray-900 truncate">{author.name}</h3>
-                                                <span className="text-orange-500 text-xs font-bold uppercase tracking-wider group-hover:text-orange-600 transition-colors">
-                                                    Découvrir le profil →
-                                                </span>
-                                            </div>
-                                        </Link>
-                                    ))}
-                                </div>
-
-
-
-{/*                                
-                                {totalPages > 1 && (
-                                    <div className="flex w-full justify-center mt-10">
-                                        <div className="grid md:grid-cols-10 grid-cols-5 gap-3 justify-center">
-                                            {Array.from({ length: totalPages }, (_, index) => (
-                                                <button
-                                                    key={index + 1}
-                                                    onClick={() => handlePageChange(index + 1)}
-                                                    className={`px-4 py-2 border rounded-md transition-colors ${
-                                                        currentPage === index + 1 
-                                                            ? 'bg-orange-500 text-white shadow-md' 
-                                                            : 'bg-white text-gray-700 hover:bg-gray-100'
-                                                    }`}
-                                                >
-                                                    {index + 1}
-                                                </button>
-                                            ))}
-                                        </div>
+                        <p className="mb-4 text-sm text-[var(--fenix-muted)]">
+                            <span className="font-bold text-[var(--fenix-text)]">{filteredAuthors.length}</span> auteur{filteredAuthors.length > 1 ? 's' : ''} trouvé{filteredAuthors.length > 1 ? 's' : ''}
+                        </p>
+                        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                            {currentAuthors.map((author: Author) => (
+                                <Link
+                                    href={`/author/${author.id}`}
+                                    key={author.id}
+                                    className="group overflow-hidden rounded-2xl border border-[var(--fenix-border)] bg-white shadow-sm transition-all duration-300 hover:shadow-xl"
+                                >
+                                    <div className="aspect-[3/4] relative overflow-hidden">
+                                        <Image
+                                            src={getImageUrl('authors', author.imageauthor)}
+                                            alt={author.name}
+                                            fill
+                                            unoptimized
+                                            className="object-cover transition-transform duration-500 group-hover:scale-110"
+                                        />
                                     </div>
-                                )} */}
+                                    <div className="p-5">
+                                        <h3 className="font-bold text-[var(--fenix-text)] truncate group-hover:text-[var(--fenix-orange)] transition-colors">{author.name}</h3>
+                                        <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--fenix-orange)]">
+                                            Découvrir le profil →
+                                        </span>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
 
-
-
-
-
-                            </>
+                        {totalPages > 1 && (
+                            <div className="mt-10 flex flex-wrap justify-center gap-2">
+                                <button
+                                    onClick={() => handlePageChange(currentPage - 1)}
+                                    disabled={currentPage === 1}
+                                    className={`rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+                                        currentPage === 1
+                                            ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                                            : 'border-slate-200 bg-white text-slate-700 hover:border-[var(--fenix-blue)] hover:text-[var(--fenix-blue)]'
+                                    }`}
+                                >
+                                    Précédent
+                                </button>
+                                {Array.from({ length: totalPages }, (_, index) => (
+                                    <button
+                                        key={index + 1}
+                                        onClick={() => handlePageChange(index + 1)}
+                                        className={`h-10 w-10 rounded-xl border text-sm font-semibold transition ${
+                                            currentPage === index + 1
+                                                ? 'border-[var(--fenix-blue)] bg-[var(--fenix-blue)] text-white shadow-md'
+                                                : 'border-slate-200 bg-white text-slate-700 hover:border-[var(--fenix-orange)] hover:text-[var(--fenix-orange)]'
+                                        }`}
+                                    >
+                                        {index + 1}
+                                    </button>
+                                ))}
+                                <button
+                                    onClick={() => handlePageChange(currentPage + 1)}
+                                    disabled={currentPage === totalPages}
+                                    className={`rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+                                        currentPage === totalPages
+                                            ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                                            : 'border-slate-200 bg-white text-slate-700 hover:border-[var(--fenix-blue)] hover:text-[var(--fenix-blue)]'
+                                    }`}
+                                >
+                                    Suivant
+                                </button>
+                            </div>
                         )}
                     </>
                 )}
             </div>
-            <Newsletter />
         </div>
     );
 };

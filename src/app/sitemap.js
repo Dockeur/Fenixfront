@@ -9,7 +9,8 @@ import { fetchBooks } from "../../src/store/features/book/bookSlice"
 import { fetchAuthors } from "../../src/store/features/author/authorSlice"
 
 export default async function sitemap() {
-  const baseUrl = 'https://backend.fenix-book.com/api'
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
   // Initialisation sécurisée des tableaux
   let bookUrls = []
@@ -22,7 +23,7 @@ export default async function sitemap() {
     const booksData = Array.isArray(booksResponse) ? booksResponse : (booksResponse.payload || [])
     
     bookUrls = booksData.map((book) => ({
-      url: `${baseUrl}/books/${book.id}`,
+      url: `${siteUrl}/books/${book.id}`,
       lastModified: book.updatedAt || new Date(),
       changeFrequency: 'weekly',
       priority: 0.8,
@@ -37,7 +38,7 @@ export default async function sitemap() {
     const authorsData = Array.isArray(authorsResponse) ? authorsResponse : (authorsResponse.payload || [])
     
     authorUrls = authorsData.map((author) => ({
-      url: `${baseUrl}/authors/${author.id}`,
+      url: `${siteUrl}/authors/${author.id}`,
       lastModified: author.updatedAt || new Date(),
       changeFrequency: 'monthly',
       priority: 0.7,
@@ -49,45 +50,45 @@ export default async function sitemap() {
   // 3. Construction du sitemap final
   return [
     {
-      url: baseUrl,
+      url: siteUrl,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 1,
     },
     {
-      url: `${baseUrl}/books`,
+      url: `${siteUrl}/books`,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.9,
     },
     ...bookUrls,
     {
-      url: `${baseUrl}/authors`,
+      url: `${siteUrl}/authors`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     ...authorUrls,
     {
-      url: `${baseUrl}/news`,
+      url: `${siteUrl}/news`,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.7,
     },
     {
-      url: `${baseUrl}/about`,
+      url: `${siteUrl}/about`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.5,
     },
     {
-      url: `${baseUrl}/contact`,
+      url: `${siteUrl}/contact`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.5,
     },
     {
-      url: `${baseUrl}/association`,
+      url: `${siteUrl}/association`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.5,

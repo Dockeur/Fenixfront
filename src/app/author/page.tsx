@@ -1,42 +1,41 @@
 import HeadersecondComponent from "../components/HeadersecondComponent"
 import MainLayout from "../components/partials/mainlayout"
 import AllAuthor from "./allauthor"
-import HeaderAuthor from "./headerAuthor"
-import Link from "next/link" // 1. Importez Link
+import Link from "next/link"
 
 export const metadata = {
-  title: 'Auteurs camerounais – Maison d’édition fénix à Douala au service des talents',
-  description: 'Découvrez nos auteurs à Douala et au Cameroun. Des talents inspirants publiés par notre maison d’édition fénix africaine engagée.',
+  title: 'Auteurs camerounais – Maison d\'édition fénix à Douala au service des talents',
+  description: 'Découvrez nos auteurs à Douala et au Cameroun. Des talents inspirants publiés par notre maison d\'édition fénix africaine engagée.',
   keywords: ['auteurs', 'écrivains', 'biographies', 'littérature'],
   openGraph: {
     title: 'Nos Auteurs',
     description: 'Découvrez tous nos auteurs',
-   
   }
 }
 
 const page: React.FC = () => {
     return (
-        <div className="bg_orange">
+        <div className="bg-[radial-gradient(circle_at_top,_#fffaf3_0%,_#f9fafb_35%,_#eef5f8_100%)]">
             <MainLayout>
-                <div className="w-full h-auto ">
-                     <HeadersecondComponent title='Découvrez
-                nos auteurs' />
-                    <AllAuthor />
-                    <div className="w-full h-auto bg-white">
-                        <div className="w-full h-auto container flex flex-col items-center justify-center gap-8 py-20">
-                            <h2 className="md:text-[40px] text-[30px] font-bold text-center lg:h-[112px]">
-                                Souhaiterais-tu partager ton livre avec nous pour devenir aussi auteur chez nous ?
-                            </h2>
-                            
-                            {/* 2. Utilisez Link pour la redirection vers /manuscrit */}
-                            <Link href="/manuscrit" className="block w-full md:w-auto">
-                                <button className="font-bold text-white md:w-[364px] h-[52px] p-[15px] rounded-[5px] bg_gray cursor-pointer text-[13px] md:text-[16px] transition-opacity hover:opacity-90">
-                                    OUI JE VEUX PARTAGER MON LIVRE
-                                </button>
-                            </Link>
-
-                        </div>
+                <HeadersecondComponent
+                    title="Découvrez nos auteurs"
+                    subtitle="Des talents inspirants au service de la littérature camerounaise et africaine."
+                />
+                <AllAuthor />
+                <div className="w-full bg-white py-20">
+                    <div className="container mx-auto flex flex-col items-center justify-center gap-8 px-4 text-center">
+                        <div className="h-[3px] w-[77px] bg-[var(--fenix-orange)]" />
+                        <h2 className="text-3xl font-black text-[var(--fenix-text)] md:text-4xl lg:max-w-[700px]">
+                            Souhaites-tu partager ton livre avec nous ?
+                        </h2>
+                        <p className="max-w-xl text-sm text-[var(--fenix-muted)]">
+                            Rejoignez notre communauté d&apos;auteurs et publiez votre œuvre avec l&apos;accompagnement de Fénix Book.
+                        </p>
+                        <Link href="/manuscrit">
+                            <button className="rounded-xl bg-[var(--fenix-blue)] px-8 py-4 text-sm font-bold text-white transition-all hover:bg-[var(--fenix-blue-dark)] hover:shadow-lg active:scale-95">
+                                Soumettre mon manuscrit
+                            </button>
+                        </Link>
                     </div>
                 </div>
             </MainLayout>

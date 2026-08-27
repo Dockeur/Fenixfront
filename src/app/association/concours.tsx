@@ -1,44 +1,50 @@
 'use client'
-import Image from 'next/image'
 
 const Concours: React.FC = () => {
     return (
-        <div className="w-full h-auto bg-gray-200 flex items-center justify-center">
-            <div className="container w-full  py-20 flex flex-col  items-center">
-                <p className="text-[11px] font-bold color_orange">Actualités et Projets en Cours</p>
-                <h2 className="text-[40px] font-bold">Actualités de l'Association</h2>
-                <div className='w-full h-auto'>
-
-
-                    <div className='flex'>
-                        <div className="w-[467px] h-[371px] rounded-[5px] relative">
-                            <Image
-                                src="/assets/react.png"
-                                alt="Image de fond pour l'en-tête"
-                                priority // Pour les images de l'en-tête, c'est souvent une bonne idée
-                                fill // L'image prend 100% de la hauteur et de la largeur du parent relatif
-                                className="object-cover rounded-[5px]" // S'assure que l'image couvre sans être déformée
-                            />
-                        </div>
-                        <div className="w-[467px] h-[371px] bg-white shadow-md rounded-[5px] transform -translate-x-[170px] translate-y-[170px]"></div>
+        <div className="w-full bg-[var(--fenix-sand)] py-20 lg:py-28">
+            <div className="container mx-auto px-6 space-y-12">
+                <div className="text-center space-y-4">
+                    <div className="inline-flex items-center gap-2 bg-[var(--fenix-orange)]/10 text-[var(--fenix-orange)] rounded-full px-5 py-2 text-sm font-semibold">
+                        Actualités et Projets en Cours
                     </div>
-                     <div className='flex'>
-                        <div className="w-[467px] h-[371px] rounded-[5px] relative">
-                            <Image
-                                src="/assets/react.png"
-                                alt="Image de fond pour l'en-tête"
-                                priority // Pour les images de l'en-tête, c'est souvent une bonne idée
-                                fill // L'image prend 100% de la hauteur et de la largeur du parent relatif
-                                className="object-cover rounded-[5px]" // S'assure que l'image couvre sans être déformée
-                            />
+                    <h2 className="text-3xl lg:text-5xl font-extrabold text-[var(--fenix-text)]">
+                        Actualités de l&apos;Association
+                    </h2>
+                </div>
+                <div className="grid md:grid-cols-2 gap-8">
+                    <div className="card-surface overflow-hidden group">
+                        <div className="aspect-video bg-gray-200 relative">
+                            <div className="absolute inset-0 flex items-center justify-center text-[var(--fenix-muted)] text-sm">
+                                Image à venir
+                            </div>
                         </div>
-                        <div className="w-[467px] h-[371px] bg-white shadow-md rounded-[5px] transform -translate-x-[170px] translate-y-[170px]"></div>
+                        <div className="p-6 space-y-3">
+                            <span className="inline-block bg-[var(--fenix-orange)]/10 text-[var(--fenix-orange)] text-xs font-bold px-3 py-1 rounded-full">
+                                Concours
+                            </span>
+                            <h3 className="font-bold text-lg text-[var(--fenix-text)]">Prochain concours littéraire</h3>
+                            <p className="text-sm text-[var(--fenix-muted)]">Restez à l&apos;affût de nos prochains événements et concours littéraires.</p>
+                        </div>
                     </div>
-
-
+                    <div className="card-surface overflow-hidden group">
+                        <div className="aspect-video bg-gray-200 relative">
+                            <div className="absolute inset-0 flex items-center justify-center text-[var(--fenix-muted)] text-sm">
+                                Image à venir
+                            </div>
+                        </div>
+                        <div className="p-6 space-y-3">
+                            <span className="inline-block bg-[var(--fenix-blue)]/10 text-[var(--fenix-blue)] text-xs font-bold px-3 py-1 rounded-full">
+                                Événement
+                            </span>
+                            <h3 className="font-bold text-lg text-[var(--fenix-text)]">Atelier d&apos;écriture</h3>
+                            <p className="text-sm text-[var(--fenix-muted)]">Découvrez nos ateliers d&apos;écriture créative animés par des professionnels.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     )
 }
+
 export default Concours
